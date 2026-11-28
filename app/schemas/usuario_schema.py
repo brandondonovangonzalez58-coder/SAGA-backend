@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from typing import Optional
 
 class UsuarioCreate(BaseModel):
@@ -27,7 +27,7 @@ class UsuarioResponse(BaseModel):
     correo: EmailStr
     matricula: Optional[str] = None
     activo: bool
-    rol: Optional[str] = None
+    # Se eliminó la línea "rol" porque causaba el error 500
 
-    class Config:
-        from_attributes = True
+    # Configuración moderna para Pydantic v2 (evita errores de lectura de SQLAlchemy)
+    model_config = ConfigDict(from_attributes=True)

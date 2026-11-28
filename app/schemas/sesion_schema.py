@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional
 from datetime import date, time
 
@@ -15,6 +15,5 @@ class SesionCreate(SesionBase):
 
 class SesionResponse(SesionBase):
     id_sesion: int
-
     class Config:
         from_attributes = True
