@@ -1,7 +1,8 @@
+
 fastapi
 uvicorn[standard]
 sqlalchemy
-pymysql
+psycopg2-binary
 python-dotenv
 python-jose[cryptography]
 passlib[bcrypt]

@@ -1,3 +1,6 @@
+
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
@@ -13,15 +16,20 @@ from app.routes import (
     sesion_router,
     asistencia_router,
     periodo_router,
-    usuario_router,      # <-- NUEVO
-    docente_router,      # <-- NUEVO
-    asignacion_router,   # <-- NUEVO (Asignaciones a docentes)
+    usuario_router,
+    docente_router,
+    asignacion_router,
 )
+
+# ============================================================
+# INFORMACIÓN DE LA API
+# ============================================================
 
 description = """
 SAGA API es el backend del **Sistema de Administración y Gestión Académica**.
 
 ## Módulos
+
 * **Autenticación** — login y tokens JWT.
 * **Usuarios** — gestión de cuentas de acceso.
 * **Docentes** — gestión del personal docente.
@@ -37,11 +45,15 @@ SAGA API es el backend del **Sistema de Administración y Gestión Académica**.
 * **Periodos** — periodos académicos.
 """
 
+# ============================================================
+# ETIQUETAS DE SWAGGER
+# ============================================================
+
 tags_metadata = [
     {"name": "Autenticación", "description": "Login y tokens JWT."},
     {"name": "Usuarios", "description": "Gestión de cuentas de acceso."},
     {"name": "Docentes", "description": "Gestión del personal docente."},
-    {"name": "Asignaciones", "description": "Asignar carreras y grupos a docentes."}, # <-- NUEVO
+    {"name": "Asignaciones", "description": "Asignar carreras y grupos a docentes."},
     {"name": "Roles", "description": "Catálogo de roles."},
     {"name": "Carreras", "description": "Catálogo de carreras."},
     {"name": "Grupos", "description": "Grupos por carrera."},
@@ -54,40 +66,72 @@ tags_metadata = [
     {"name": "Root", "description": "Endpoint raíz."},
 ]
 
+# ============================================================
+# CREACIÓN DE LA APLICACIÓN FASTAPI
+# ============================================================
+
 app = FastAPI(
     title="SAGA API",
     description=description,
     summary="API para el Sistema de Administración y Gestión Académica.",
     version="1.0.0",
+
+    # Documentación Swagger pública
+    docs_url="/api-docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+
     contact={
         "name": "Brandon Donovan González Florencio",
         "email": "brandon@saga.com",
     },
-    license_info={"name": "Uso académico"},
+
+    license_info={
+        "name": "Uso académico",
+    },
+
     openapi_tags=tags_metadata,
 )
 
 # ============================================================
-# CORS — Configuración abierta para DESARROLLO LOCAL
+# CONFIGURACIÓN CORS
 # ============================================================
+
+# Conservamos los dominios locales y agregamos el dominio
+# de producción mediante FRONTEND_URL en Render.
+
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
+allowed_origins = [
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8081",
+    "http://127.0.0.1:8081",
+    "http://192.168.100.3:8081",
+]
+
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # 👈 El puerto de tu web en Vite
-        "http://127.0.0.1:5173",
-        "http://localhost:8081",  # 👈 El puerto de tu app móvil (Expo)
-        "http://127.0.0.1:8081"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Rutas
+# ============================================================
+# REGISTRO DE RUTAS
+# ============================================================
+
 app.include_router(auth_router)
-app.include_router(usuario_router)  
-app.include_router(docente_router)  
-app.include_router(asignacion_router)  # <-- NUEVO
+app.include_router(usuario_router)
+app.include_router(docente_router)
+app.include_router(asignacion_router)
+
 app.include_router(rol_router)
 app.include_router(carrera_router)
 app.include_router(grupo_router)
@@ -98,11 +142,31 @@ app.include_router(sesion_router)
 app.include_router(asistencia_router)
 app.include_router(periodo_router)
 
+# ============================================================
+# ENDPOINT PRINCIPAL
+# ============================================================
 
-@app.get("/", tags=["Root"], summary="Verificar estado de la API")
+@app.get(
+    "/",
+    tags=["Root"],
+    summary="Verificar estado de la API",
+)
 def raiz():
-    return {"mensaje": "SAGA API funcionando correctamente"}
+    return {
+        "mensaje": "SAGA API funcionando correctamente",
+        "estado": "activo",
+        "documentacion": "/api-docs",
+        "version": "1.0.0",
+    }
 
+# ============================================================
+# EJECUCIÓN LOCAL
+# ============================================================
 
 if __name__ == "__main__":
-   uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", 8000)),
+        reload=True,
+    )

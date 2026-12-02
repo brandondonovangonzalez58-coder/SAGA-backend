@@ -17,7 +17,7 @@ class Sesion(Base):
     hora_fin = Column(Time)
     tema = Column(String(200))
     estado = Column(
-        Enum("Abierta", "Cerrada", "Cancelada"),
+        Enum("Abierta", "Cerrada", "Cancelada", name="estado_sesion_enum"),
         nullable=False,
         default="Abierta"
     )

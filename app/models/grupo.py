@@ -10,7 +10,7 @@ class Grupo(Base):
     id_carrera = Column(Integer, ForeignKey("carreras.id_carrera"), nullable=False)
     nombre = Column(String(50), nullable=False)
     cuatrimestre = Column(Integer)
-    turno = Column(Enum("Matutino", "Vespertino", "Mixto"))
+    turno = Column(Enum("Matutino", "Vespertino", "Mixto", name="turno_grupo_enum"))
     activo = Column(Boolean, nullable=False, default=True)
 
     carrera = relationship("Carrera", back_populates="grupos")

@@ -14,7 +14,7 @@ class Asistencia(Base):
         Integer, ForeignKey("estudiantes.id_estudiante"), nullable=False
     )
     estado = Column(
-        Enum("Presente", "Retardo", "Falta", "Justificada"),
+        Enum("Presente", "Retardo", "Falta", "Justificada", name="estado_asistencia_enum"),
         nullable=False,
         default="Falta"
     )
