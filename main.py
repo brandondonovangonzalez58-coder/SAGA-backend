@@ -76,7 +76,6 @@ app = FastAPI(
     summary="API para el Sistema de Administración y Gestión Académica.",
     version="1.0.0",
 
-    # Documentación Swagger pública
     docs_url="/api-docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -97,23 +96,31 @@ app = FastAPI(
 # CONFIGURACIÓN CORS
 # ============================================================
 
-# Conservamos los dominios locales y agregamos el dominio
-# de producción mediante FRONTEND_URL en Render.
-
-frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
-
+# Direcciones permitidas para desarrollo local.
 allowed_origins = [
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+
     "http://localhost:8081",
     "http://127.0.0.1:8081",
+
     "http://192.168.100.3:8081",
 ]
 
+# Dirección del frontend publicado.
+# Se configura desde las variables de entorno de Render.
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
 if frontend_url:
     allowed_origins.append(frontend_url)
+
+# Elimina duplicados y valores vacíos.
+allowed_origins = list(dict.fromkeys(
+    origin for origin in allowed_origins if origin
+))
 
 app.add_middleware(
     CORSMiddleware,
