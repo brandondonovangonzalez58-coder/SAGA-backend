@@ -170,12 +170,12 @@ class AsistenciaController:
         # 6. Guardar asistencia
         try:
             nueva = Asistencia(
-                id_sesion=sesion_activa.id_sesion,
-                id_estudiante=estudiante.id_estudiante,
-                estado="presente",
-                registrado_por=id_usuario,
-                fecha_registro=datetime.utcnow()
-            )
+    id_sesion=sesion_activa.id_sesion,
+    id_estudiante=estudiante.id_estudiante,
+    estado="Presente",
+    registrado_por=id_usuario,
+    fecha_registro=datetime.utcnow()
+)
 
             db.add(nueva)
             db.commit()
